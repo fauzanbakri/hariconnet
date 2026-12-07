@@ -384,7 +384,8 @@
                     namatim: $('[name="editnama"]').val(),
                     chatid: $('[name="editchatid"]').val(),
                     alias: $('[name="editalias"]').val(),
-                    idBc: $('[name="editidBc"]').val()
+                    idBc: $('[name="editidBc"]').val(),
+                    mitra: $('[name="editmitra"]').val()
                 };
                 if (!formData.namatim) {
                     button.setAttribute('data-toast-text', 'Nama Tim Cannot Empty!');
