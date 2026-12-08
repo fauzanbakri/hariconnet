@@ -54,4 +54,5 @@ $route['404_override'] = '';
 $route['import-ticket'] = 'MonitoringSLA/index';
 $route['import-ticket/upload'] = 'MonitoringSLA/upload';
 $route['PersebaranTim'] = 'Report/persebaranTim';
+$route['UpdateTiketSerpo'] = 'Report/persebaranTim'; 
 $route['translate_uri_dashes'] = FALSE;

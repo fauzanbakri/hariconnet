@@ -701,6 +701,16 @@
                                             <li class="nav-item">
                                                 <a href="PersebaranTim" class="nav-link" data-key="t-analytics"> Persebaran Tim </a>
                                             </li>
+                                            <li class="nav-item dropdown">
+                                                <a href="#" class="nav-link menu-link dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                                                    <i class="mdi mdi-newspaper-variant-multiple-outline"></i>
+                                                    <span>Update Tiket Serpo</span>
+                                                </a>
+                                                <ul class="dropdown-menu dropdown-menu-end">
+                                                    <li><a class="dropdown-item" href="PersebaranTim">Laporan Persebaran</a></li>
+                                                    <li><a class="dropdown-item" href="UpdateTiketSerpo">Update Tiket Serpo</a></li>
+                                                </ul>
+                                            </li>
                                             <li class="nav-item">
                                                 <a href="ListPending" class="nav-link" data-key="t-crm"> List Pending Team </a>
                                             </li>
