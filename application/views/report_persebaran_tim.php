@@ -100,19 +100,11 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 <script src="assets/js/pages/plugins/lord-icon-2.1.0.js"></script>
 <script>
 $(document).ready(function() {
-    // Initialize Bootstrap tabs
     $('#serpoTab a[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
-        var target = $(e.target).attr('data-bs-toggle');
-    });
-    
-    // Ensure tabs are properly initialized
-    $('#serpoTab').each(function() {
-        var tabInstance = new bootstrap.Tab(this);
-        tabInstance.show();
+        var target = $(e.target).attr('data-bs-target');
     });
 });
 </script>
-<!-- apexcharts -->
 <script src="assets/libs/apexcharts/apexcharts.min.js"></script>
 <script src="assets/js/pages/apexcharts-line.init.js"></script>
 
