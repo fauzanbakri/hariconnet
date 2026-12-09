@@ -543,9 +543,9 @@ class Report extends CI_Controller {
 					$reportText .= "• Total insiden : " . $stats['total'] . "\n";
 					$reportText .= "• Insiden selesai : " . $stats['closed'] . "\n";
 					$reportText .= "• Insiden antri : " . $stats['open'] . "\n";
-					$reportText .= "• Deskripsi kendala tiket aging : (kosongkan)\n";
-					$reportText .= "• Material icon terpakai : (kosongkan)\n";
-					$reportText .= "• Catatan : (kosongkan)\n\n";
+					$reportText .= "• Deskripsi kendala tiket aging : \n";
+					$reportText .= "• Material icon terpakai : \n";
+					$reportText .= "• Catatan : \n\n";
 				}
 				$kpList[] = ['kp' => $mitraName, 'count' => $mCount];
 			}
