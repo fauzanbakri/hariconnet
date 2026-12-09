@@ -455,6 +455,18 @@ class Report extends CI_Controller {
 			)->result();
 		}
 
+		$rowsClose = [];
+		if ($this->db->table_exists('tiketClose')) {
+			$today = date('Y-m-d');
+			$rowsClose = $this->db->query(
+				"SELECT tc.idTiket, tc.idInsiden, UPPER(TRIM(tc.status)) AS status, tc.tanggal, tc.tim AS tiket_tim,
+						tm.nama AS tim_nama, TRIM(tm.alias) AS alias, TRIM(tm.mitra) AS mitra
+				 FROM tiketClose tc
+				 LEFT JOIN tim tm ON (TRIM(tc.tim) = TRIM(tm.nama) OR TRIM(tc.tim) = TRIM(tm.alias))
+				 WHERE DATE(tc.tanggal) = '$today'"
+			)->result();
+		}
+
 		$grouped = [];
 		foreach ($rows as $r) {
 			$mitra = !empty($r->mitra) ? $r->mitra : 'Lainnya';
@@ -477,6 +489,22 @@ class Report extends CI_Controller {
 			}
 		}
 
+		foreach ($rowsClose as $r) {
+			$mitra = !empty($r->mitra) ? $r->mitra : 'Lainnya';
+			$timDisplay = !empty($r->alias) ? $r->alias : (!empty($r->tim_nama) ? $r->tim_nama : (!empty($r->tiket_tim) ? $r->tiket_tim : '-'));
+
+			if (!isset($grouped[$mitra][$timDisplay])) {
+				$grouped[$mitra][$timDisplay] = [
+					'total' => 0,
+					'closed' => 0,
+					'open' => 0
+				];
+			}
+
+			$grouped[$mitra][$timDisplay]['total']++;
+			$grouped[$mitra][$timDisplay]['closed']++;
+		}
+
 		$daysIndo = [
 			'Sunday' => 'Minggu', 'Monday' => 'Senin', 'Tuesday' => 'Selasa',
 			'Wednesday' => 'Rabu', 'Thursday' => 'Kamis', 'Friday' => 'Jumat', 'Saturday' => 'Sabtu'
@@ -494,7 +522,7 @@ class Report extends CI_Controller {
 
 		$reportText = $tanggalText . "\n\n";
 
-		$totalIncidentCount = count($rows);
+		$totalIncidentCount = count($rows) + count($rowsClose);
 		$timCount = 0;
 		$kpList = [];
 
@@ -515,9 +543,9 @@ class Report extends CI_Controller {
 					$reportText .= "• Total insiden : " . $stats['total'] . "\n";
 					$reportText .= "• Insiden selesai : " . $stats['closed'] . "\n";
 					$reportText .= "• Insiden antri : " . $stats['open'] . "\n";
-					$reportText .= "• Deskripsi kendala tiket aging : \n";
-					$reportText .= "• Material icon terpakai : \n";
-					$reportText .= "• Catatan : \n\n";
+					$reportText .= "• Deskripsi kendala tiket aging : (kosongkan)\n";
+					$reportText .= "• Material icon terpakai : (kosongkan)\n";
+					$reportText .= "• Catatan : (kosongkan)\n\n";
 				}
 				$kpList[] = ['kp' => $mitraName, 'count' => $mCount];
 			}
