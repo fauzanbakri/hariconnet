@@ -47,24 +47,25 @@ defined('BASEPATH') OR exit('No direct script access allowed');
                             <div class="row g-3">
                                 <div class="col-12">
                                     <div class="border rounded p-3" style="background: #f8f9fa;">
-                                        <h6 class="text-muted mb-3">Ringkasan Insiden</h6>
+                                        <h6 class="text-muted mb-3">Update Tiket Serpo (mitra)</h6>
+                                        <p class="mb-4"><?= date('l, d F Y'); ?></p>
+                                        <hr>
+                                        
+                                        <h6 class="fw-bold mb-3"><?= isset($timAlias) ? htmlspecialchars($timAlias) : '-'; ?></h6>
                                         
                                         <div class="mb-2">
-                                            <span class="text-primary fw-bold">Total insiden :</span> 
-                                            <span class="fs-5" id="totalIncidents">0</span>
+                                            • Total insiden : <span id="totalIncidents">0</span>
                                         </div>
                                         <div class="mb-2">
-                                            <span class="text-success fw-bold">Insiden selesai :</span> 
-                                            <span class="fs-5" id="closedIncidents">0</span>
+                                            • Insiden selesai : <span id="closedIncidents">0</span>
                                         </div>
                                         <div class="mb-2">
-                                            <span class="text-warning fw-bold">Insiden antri :</span> 
-                                            <span class="fs-5" id="openIncidents">0</span>
+                                            • Insiden antri : <span id="openIncidents">0</span>
                                         </div>
-                                        <div class="mt-3 p-tbl">
-                                            <small class="text-muted">Deskripsi kendala tiket aging : <em>(kosongkan)</em></small>
-                                            <small class="text-muted">Material icon terpakai : <em>(kosongkan)</em></small>
-                                            <small class="text-muted">Catatan : <em>(kosongkan)</em></small>
+                                        <div class="mt-3">
+                                            <p>• Deskripsi kendala tiket aging : (kosongkan)</p>
+                                            <p>• Material icon terpakai : (kosongkan)</p>
+                                            <p>• Catatan : (kosongkan)</p>
                                         </div>
                                     </div>
                                 </div>
