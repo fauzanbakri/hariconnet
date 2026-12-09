@@ -227,10 +227,18 @@ class Report extends CI_Controller {
 			if ($tim === '') {
 				$tim = '-';
 			}
-			// Determine kategori dari nama tim
+			// Determine kategori dari kendaraan basecamp atau nama tim
 			$name = strtoupper($collapse($row->tim));
+			$kendaraan = strtoupper($collapse(isset($row->kendaraan) ? $row->kendaraan : ''));
 			$category = '';
-			if (strpos($name, 'MOTOR') !== false) {
+			
+			if ($kendaraan === 'MOTOR') {
+				$category = 'MOTOR';
+			} elseif ($kendaraan === 'MOBIL') {
+				$category = 'MOBIL';
+			} elseif ($kendaraan === 'INTERNAL') {
+				$category = 'INTERNAL';
+			} elseif (strpos($name, 'MOTOR') !== false) {
 				$category = 'MOTOR';
 			} elseif (strpos($name, 'MOBIL') !== false) {
 				$category = 'MOBIL';
