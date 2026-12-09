@@ -417,59 +417,87 @@ class Report extends CI_Controller {
 		$rows = [];
 		if ($this->db->table_exists('tiket')) {
 			$rows = $this->db->query(
-				"SELECT t.idTiket, t.idInsiden, t.status, t.tanggal, t.tim,
-						tm.nama AS tim_nama, TRIM(tm.alias) AS alias
+				"SELECT t.idTiket, t.idInsiden, UPPER(TRIM(t.status)) AS status, t.tanggal, t.tim AS tiket_tim,
+						tm.nama AS tim_nama, TRIM(tm.alias) AS alias, TRIM(tm.mitra) AS mitra
 				 FROM tiket t
-				 LEFT JOIN tim tm ON t.tim = tm.nama OR t.tim = tm.alias
+				 LEFT JOIN tim tm ON (TRIM(t.tim) = TRIM(tm.nama) OR TRIM(t.tim) = TRIM(tm.alias))
 				 ORDER BY t.tanggal ASC"
 			)->result();
 		}
 
-		$totalIncidents = count($rows);
-		$closedIncidents = 0;
-		$openIncidents = 0;
-
+		$grouped = [];
 		foreach ($rows as $r) {
+			$mitra = !empty($r->mitra) ? $r->mitra : 'Lainnya';
+			$timDisplay = !empty($r->alias) ? $r->alias : (!empty($r->tim_nama) ? $r->tim_nama : (!empty($r->tiket_tim) ? $r->tiket_tim : '-'));
+
+			if (!isset($grouped[$mitra][$timDisplay])) {
+				$grouped[$mitra][$timDisplay] = [
+					'total' => 0,
+					'closed' => 0,
+					'open' => 0
+				];
+			}
+
+			$grouped[$mitra][$timDisplay]['total']++;
 			$st = strtoupper(trim((string)($r->status ?? '')));
 			if ($st === 'CLOSED' || $st === 'SOLVED (ICRM OPEN)') {
-				$closedIncidents++;
+				$grouped[$mitra][$timDisplay]['closed']++;
 			} else {
-				$openIncidents++;
+				$grouped[$mitra][$timDisplay]['open']++;
 			}
 		}
 
-		$timAlias = 'TIM SERPO';
-		if (!empty($rows)) {
-			foreach ($rows as $r) {
-				if (!empty($r->alias)) {
-					$timAlias = $r->alias;
-					break;
-				} elseif (!empty($r->tim_nama)) {
-					$timAlias = $r->tim_nama;
-					break;
-				} elseif (!empty($r->tim)) {
-					$timAlias = $r->tim;
-					break;
+		$daysIndo = [
+			'Sunday' => 'Minggu', 'Monday' => 'Senin', 'Tuesday' => 'Selasa',
+			'Wednesday' => 'Rabu', 'Thursday' => 'Kamis', 'Friday' => 'Jumat', 'Saturday' => 'Sabtu'
+		];
+		$monthsIndo = [
+			'January' => 'Januari', 'February' => 'Februari', 'March' => 'Maret',
+			'April' => 'April', 'May' => 'Mei', 'June' => 'Juni',
+			'July' => 'Juli', 'August' => 'Agustus', 'September' => 'September',
+			'October' => 'Oktober', 'November' => 'November', 'December' => 'Desember'
+		];
+
+		$dayName = $daysIndo[date('l')] ?? date('l');
+		$monthName = $monthsIndo[date('F')] ?? date('F');
+		$tanggalText = $dayName . ', ' . date('d') . ' ' . $monthName . ' ' . date('Y');
+
+		$reportText = $tanggalText . "\n\n";
+
+		$totalIncidentCount = count($rows);
+		$timCount = 0;
+		$kpList = [];
+
+		if (empty($grouped)) {
+			$reportText .= "Update Tiket Serpo (mitra)\n";
+			$reportText .= "=========================================\n\n";
+			$reportText .= "Tidak ada data tiket.\n";
+		} else {
+			foreach ($grouped as $mitraName => $teams) {
+				$mCount = 0;
+				$reportText .= "Update Tiket Serpo (" . $mitraName . ")\n";
+				$reportText .= "=========================================\n\n";
+
+				foreach ($teams as $teamName => $stats) {
+					$timCount++;
+					$mCount += $stats['total'];
+					$reportText .= $teamName . "\n";
+					$reportText .= "• Total insiden : " . $stats['total'] . "\n";
+					$reportText .= "• Insiden selesai : " . $stats['closed'] . "\n";
+					$reportText .= "• Insiden antri : " . $stats['open'] . "\n";
+					$reportText .= "• Deskripsi kendala tiket aging : (kosongkan)\n";
+					$reportText .= "• Material icon terpakai : (kosongkan)\n";
+					$reportText .= "• Catatan : (kosongkan)\n\n";
 				}
+				$kpList[] = ['kp' => $mitraName, 'count' => $mCount];
 			}
 		}
-
-		$reportText = "Update Tiket Serpo (mitra)\n\n";
-		$reportText .= date('l, d F Y') . "\n";
-		$reportText .= "=========================================\n\n";
-		$reportText .= $timAlias . "\n";
-		$reportText .= "• Total insiden : " . $totalIncidents . "\n";
-		$reportText .= "• Insiden selesai : " . $closedIncidents . "\n";
-		$reportText .= "• Insiden antri : " . $openIncidents . "\n";
-		$reportText .= "• Deskripsi kendala tiket aging : (kosongkan)\n";
-		$reportText .= "• Material icon terpakai : (kosongkan)\n";
-		$reportText .= "• Catatan : (kosongkan)\n";
 
 		$data = [
-			'reportText' => $reportText,
-			'totalIncident' => $totalIncidents,
-			'timCount' => 1,
-			'kpList' => [['kp' => 'SERPO', 'count' => $totalIncidents]],
+			'reportText' => trim($reportText),
+			'totalIncident' => $totalIncidentCount,
+			'timCount' => $timCount,
+			'kpList' => $kpList,
 		];
 
 		session_start();
