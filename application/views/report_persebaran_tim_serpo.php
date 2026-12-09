@@ -62,9 +62,9 @@ defined('BASEPATH') OR exit('No direct script access allowed');
                                             <span class="fs-5" id="openIncidents">0</span>
                                         </div>
                                         <div class="mt-3 p-tbl">
-                                            <small class="text-muted">Deskripsi kendala tiket aging : <em>(kosongkan)</em></small>
-                                            <small class="text-muted">Material icon terpakai : <em>(kosongkan)</em></small>
-                                            <small class="text-muted">Catatan : <em>(kosongkan)</em></small>
+                                            <small class="text-muted">Deskripsi kendala tiket aging : <em></em></small>
+                                            <small class="text-muted">Material icon terpakai : <em></em></small>
+                                            <small class="text-muted">Catatan : <em></em></small>
                                         </div>
                                     </div>
                                 </div>
