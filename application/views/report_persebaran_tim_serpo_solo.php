@@ -22,54 +22,24 @@ defined('BASEPATH') OR exit('No direct script access allowed');
                 <div class="col-lg-12">
                     <div class="card">
                         <div class="card-header align-items-center d-flex">
-                            <h4 class="card-title mb-0">Update Tiket Serpo</h4>
+                            <h4 class="card-title mb-0 me-2">Update Tiket Serpo (mitra)</h4>
+                            <div class="flex-shrink-0 ms-auto">
+                                <button type="button" class="btn btn-primary" id="copyReportBtn">Copy</button>
+                            </div>
                         </div>
                         <div class="card-body">
-                            <div class="mb-3">
-                                <div class="row g-2">
-                                    <div class="col-md-6">
-                                        <div class="border rounded p-2 bg-light">
-                                            <small class="text-muted">Tanggal</small>
-                                            <h5 class="mb-0"><?= date('l, d F Y'); ?></h5>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="border rounded p-2 bg-light">
-                                            <small class="text-muted">Tim</small>
-                                            <h5 class="mb-0"><?= isset($timAlias) ? htmlspecialchars($timAlias) : '-'; ?></h5>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                            <textarea id="reportSerpoText" class="form-control" rows="20" style="font-family: monospace; white-space: pre-wrap; min-height: 400px;" readonly>Update Tiket Serpo (mitra)
 
-                            <hr class="my-4">
+<?= date('l, d F Y'); ?>
+=========================================
 
-                            <div class="row g-3">
-                                <div class="col-12">
-                                    <div class="border rounded p-3" style="background: #f8f9fa;">
-                                        <h6 class="text-muted mb-3">Update Tiket Serpo (mitra)</h6>
-                                        <p class="mb-4"><?= date('l, d F Y'); ?></p>
-                                        <hr>
-                                        
-                                        <h6 class="fw-bold mb-3"><?= isset($timAlias) ? htmlspecialchars($timAlias) : '-'; ?></h6>
-                                        
-                                        <div class="mb-2">
-                                            • Total insiden : <span id="totalIncidents">0</span>
-                                        </div>
-                                        <div class="mb-2">
-                                            • Insiden selesai : <span id="closedIncidents">0</span>
-                                        </div>
-                                        <div class="mb-2">
-                                            • Insiden antri : <span id="openIncidents">0</span>
-                                        </div>
-                                        <div class="mt-3">
-                                            <p>• Deskripsi kendala tiket aging : (kosongkan)</p>
-                                            <p>• Material icon terpakai : (kosongkan)</p>
-                                            <p>• Catatan : (kosongkan)</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+<?= isset($timAlias) ? htmlspecialchars($timAlias) : '-' ?>
+• Total insiden : 0
+• Insiden selesai : 0
+• Insiden antri : 0
+• Deskripsi kendala tiket aging : (kosongkan)
+• Material icon terpakai : (kosongkan)
+• Catatan : (kosongkan)</textarea>
                         </div>
                     </div>
                 </div>
@@ -78,37 +48,44 @@ defined('BASEPATH') OR exit('No direct script access allowed');
     </div>
 </div>
 
-<!-- JAVASCRIPT for Update Tiket Serpo -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script>
 $(document).ready(function() {
-    // Fetch and display incident summary
     function loadSerpoSummary() {
-        const role = '<?= strtolower((string)($_SESSION['role'] ?? '')) ?>';
-        const allowedRoles = ['superadmin', 'noc ritel', 'team leader', 'pemeliharaan ritel', 'noc corpo', 'helpdesk', 'guest 1', 'admin mitra'];
-        
-        if (!allowedRoles.includes(role)) {
-            return;
-        }
-        
         $.ajax({
             url: 'MonitoringTimSerpo/stats',
             type: 'GET',
             dataType: 'json',
             cache: false,
             success: function(data) {
-                if (data && data.incident_teams && data.incident_teams.length > 0) {
-                    // Use first team or find Serpo team
+                if (data && data.incident_teams) {
                     const teamData = data.incident_teams.find(t => t.tim && t.tim.includes('Serpo')) || data.incident_teams[0];
-                    
                     if (teamData) {
-                        $('#totalIncidents').text(teamData.total || 0);
-                        $('#closedIncidents').text(teamData.closed || 0);
-                        $('#openIncidents').text(teamData.open || 0);
+                        const text = `Update Tiket Serpo (mitra)
+
+<?= date('l, d F Y'); ?>
+=========================================
+
+${teamData.tim || '-'}
+• Total insiden : ${teamData.total || 0}
+• Insiden selesai : ${teamData.closed || 0}
+• Insiden antri : ${teamData.open || 0}
+• Deskripsi kendala tiket aging : (kosongkan)
+• Material icon terpakai : (kosongkan)
+• Catatan : (kosongkan)`;
+                        $('#reportSerpoText').val(text);
                     }
                 }
             }
         });
     }
     loadSerpoSummary();
+
+    document.getElementById('copyReportBtn')?.addEventListener('click', function () {
+        const textarea = document.getElementById('reportSerpoText');
+        textarea.focus();
+        textarea.select();
+        document.execCommand('copy');
+    });
 });
 </script>
