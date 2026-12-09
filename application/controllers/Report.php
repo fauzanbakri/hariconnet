@@ -409,6 +409,13 @@ class Report extends CI_Controller {
 		}
     }
 
+	public function serpo()
+	{
+		$title['title'] = "Update Tiket Serpo";
+		$this->load->view('navbar', $title);
+		$this->load->view('report_persebaran_tim_serpo_solo');
+	}
+
 	public function test(){
 
 	}
