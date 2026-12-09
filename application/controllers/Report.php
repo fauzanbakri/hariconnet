@@ -165,8 +165,6 @@ class Report extends CI_Controller {
 		date_default_timezone_set('Asia/Makassar');
 		$title['title'] = "Persebaran Tim";
 
-		// Tiket Corporate (Tickets > Corporate) yang masih berstatus selain CLOSED.
-		// Join ke tim lewat idTim. KP diambil dari basecamp tim-nya.
 		$corpoRows = [];
 		if ($this->db->table_exists('tiketCorporate')) {
 			$corpoRows = $this->db->query(
@@ -181,30 +179,37 @@ class Report extends CI_Controller {
 			)->result();
 		}
 
+		$retailRows = [];
+		if ($this->db->table_exists('tiket')) {
+			$retailRows = $this->db->query(
+				"SELECT t.idTiket AS id, t.tim AS tiket_tim, t.idInsiden AS incident, t.status, t.tanggal, t.keluhan AS keterangan,
+						tm.nama AS tim_nama, TRIM(tm.alias) AS alias,
+						UPPER(TRIM(b.kendaraan)) AS kendaraan, UPPER(TRIM(b.kp)) AS kp
+				 FROM tiket t
+				 LEFT JOIN tim tm ON (TRIM(t.tim) = TRIM(tm.nama) OR TRIM(t.tim) = TRIM(tm.alias))
+				 LEFT JOIN basecamp b ON b.idBc = tm.idBc
+				 WHERE UPPER(TRIM(t.status)) != 'CLOSED' AND UPPER(TRIM(t.status)) != 'SOLVED (ICRM OPEN)'
+				 ORDER BY t.tanggal ASC, t.idTiket ASC"
+			)->result();
+		}
+
 		$collapse = function ($s) {
 			return trim(preg_replace('/\s+/', ' ', (string) $s));
 		};
 
-		$kenGroup = ['INTERNAL' => 'Internal', 'MOBIL' => 'Tim Mobil', 'MOTOR' => 'Tim Motor'];
-		$kenOrder = ['INTERNAL', 'MOBIL', 'MOTOR', 'LAINNYA'];
-		$kenLabel = $kenGroup + ['LAINNYA' => 'Lainnya'];
-		// Urutan KP: Makassar, Kendari, Manado, Ambon, Papua & Papua Barat
 		$kpOrder = ['MAKASSAR', 'KENDARI', 'MANADO', 'AMBON', 'PAPUA'];
-
 		$query = [];
 
-		// Process only corporate rows from tiketCorporate table
 		foreach ($corpoRows as $row) {
 			$timNama = $collapse($row->tim_nama);
 			if ($timNama === '') {
-				$timNama = 'ID ' . $row->idTim; // tim sudah terhapus — tetap dihitung
+				$timNama = 'ID ' . $row->idTim;
 			}
 			$ket = $collapse($row->keterangan);
 			$obj = new stdClass();
 			$obj->idInsiden = $row->incident;
-			$obj->tipe = ''; // dilabeli pakai keterangan
-			$obj->kp = $row->kp !== '' ? $row->kp : 'PAPUA'; // fallback ke Papua jika kp kosong
-			// Potong keterangan label maksimal 20 karakter (tanpa menambahkan simbol tambahan)
+			$obj->tipe = '';
+			$obj->kp = $row->kp !== '' ? $row->kp : 'PAPUA';
 			$obj->gangguan = $ket !== '' ? substr($ket, 0, 20) : 'CORPORATE';
 			$obj->status = $row->status;
 			$obj->tim = $timNama;
@@ -214,7 +219,27 @@ class Report extends CI_Controller {
 			$query[] = $obj;
 		}
 
-		// group: kp => category => tim => incidents[] (hanya corporate, tanpa kategori kendaraan/motor/mobil)
+		foreach ($retailRows as $row) {
+			$timNama = $collapse($row->tim_nama);
+			if ($timNama === '') {
+				$timNama = $collapse($row->tiket_tim);
+				if ($timNama === '') {
+					$timNama = 'TIM RETAIL';
+				}
+			}
+			$obj = new stdClass();
+			$obj->idInsiden = $row->incident;
+			$obj->tipe = '';
+			$obj->kp = $row->kp !== '' ? $row->kp : 'PAPUA';
+			$obj->gangguan = 'IKR';
+			$obj->status = $row->status;
+			$obj->tim = $timNama;
+			$obj->downtime = $row->tanggal;
+			$obj->alias = $row->alias;
+			$obj->kendaraan = $row->kendaraan;
+			$query[] = $obj;
+		}
+
 		$grouped = [];
 		$timSet = [];
 		foreach ($query as $row) {
@@ -227,11 +252,10 @@ class Report extends CI_Controller {
 			if ($tim === '') {
 				$tim = '-';
 			}
-			// Determine kategori dari kendaraan basecamp atau nama tim
 			$name = strtoupper($collapse($row->tim));
 			$kendaraan = strtoupper($collapse(isset($row->kendaraan) ? $row->kendaraan : ''));
 			$category = '';
-			
+
 			if ($kendaraan === 'MOTOR') {
 				$category = 'MOTOR';
 			} elseif ($kendaraan === 'MOBIL') {
@@ -251,7 +275,6 @@ class Report extends CI_Controller {
 			$timSet[$tim] = true;
 		}
 
-		// sort KP: Makassar, Kendari, Manado, Ambon, Papua
 		$kpKeys = array_keys($grouped);
 		usort($kpKeys, function ($a, $b) use ($kpOrder) {
 			$ia = array_search($a, $kpOrder, true);
