@@ -411,9 +411,22 @@ class Report extends CI_Controller {
 
 	public function serpo()
 	{
-		$title['title'] = "Update Tiket Serpo";
-		$this->load->view('navbar', $title);
-		$this->load->view('report_persebaran_tim_serpo_solo');
+		session_start();
+		if (
+			isset($_SESSION['role']) && (
+				$_SESSION['role'] == 'Superadmin' ||
+				$_SESSION['role'] == 'NOC Ritel' ||
+				$_SESSION['role'] == 'NOC Corpo' ||
+				$_SESSION['role'] == 'Team Leader' ||
+				$_SESSION['role'] == 'Helpdesk'
+			)
+		) {
+			$title['title'] = "Update Tiket Serpo";
+			$this->load->view('navbar', $title);
+			$this->load->view('report_persebaran_tim_serpo_solo');
+		} else {
+			header('location: ./DashboardNoc');
+		}
 	}
 
 	public function test(){
