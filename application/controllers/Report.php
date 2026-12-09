@@ -417,7 +417,7 @@ class Report extends CI_Controller {
 		$rows = [];
 		if ($this->db->table_exists('tiket')) {
 			$rows = $this->db->query(
-				"SELECT t.idTiket, t.incident, t.status, t.tanggal, t.tim,
+				"SELECT t.idTiket, t.idInsiden, t.status, t.tanggal, t.tim,
 						tm.nama AS tim_nama, TRIM(tm.alias) AS alias
 				 FROM tiket t
 				 LEFT JOIN tim tm ON t.tim = tm.nama OR t.tim = tm.alias
