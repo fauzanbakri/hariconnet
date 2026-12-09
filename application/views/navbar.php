@@ -707,7 +707,6 @@
                                                     <span>Update Tiket Serpo</span>
                                                 </a>
                                                 <ul class="dropdown-menu dropdown-menu-end">
-                                                    <li><a class="dropdown-item" href="PersebaranTim">Laporan Persebaran</a></li>
                                                     <li><a class="dropdown-item" href="UpdateTiketSerpo">Update Tiket Serpo</a></li>
                                                 </ul>
                                             </li>
