@@ -411,6 +411,67 @@ class Report extends CI_Controller {
 
 	public function serpo()
 	{
+		date_default_timezone_set('Asia/Makassar');
+		$title['title'] = "Update Tiket Serpo";
+
+		$rows = [];
+		if ($this->db->table_exists('tiket')) {
+			$rows = $this->db->query(
+				"SELECT t.idTiket, t.incident, t.status, t.tanggal, t.tim,
+						tm.nama AS tim_nama, TRIM(tm.alias) AS alias
+				 FROM tiket t
+				 LEFT JOIN tim tm ON t.tim = tm.nama OR t.tim = tm.alias
+				 ORDER BY t.tanggal ASC"
+			)->result();
+		}
+
+		$totalIncidents = count($rows);
+		$closedIncidents = 0;
+		$openIncidents = 0;
+
+		foreach ($rows as $r) {
+			$st = strtoupper(trim((string)($r->status ?? '')));
+			if ($st === 'CLOSED' || $st === 'SOLVED (ICRM OPEN)') {
+				$closedIncidents++;
+			} else {
+				$openIncidents++;
+			}
+		}
+
+		$timAlias = 'TIM SERPO';
+		if (!empty($rows)) {
+			foreach ($rows as $r) {
+				if (!empty($r->alias)) {
+					$timAlias = $r->alias;
+					break;
+				} elseif (!empty($r->tim_nama)) {
+					$timAlias = $r->tim_nama;
+					break;
+				} elseif (!empty($r->tim)) {
+					$timAlias = $r->tim;
+					break;
+				}
+			}
+		}
+
+		$reportText = "Update Tiket Serpo (mitra)\n\n";
+		$reportText .= date('l, d F Y') . "\n";
+		$reportText .= "=========================================\n\n";
+		$reportText .= $timAlias . "\n";
+		$reportText .= "• Total insiden : " . $totalIncidents . "\n";
+		$reportText .= "• Insiden selesai : " . $closedIncidents . "\n";
+		$reportText .= "• Insiden antri : " . $openIncidents . "\n";
+		$reportText .= "• Deskripsi kendala tiket aging : (kosongkan)\n";
+		$reportText .= "• Material icon terpakai : (kosongkan)\n";
+		$reportText .= "• Catatan : (kosongkan)\n";
+
+		$data = [
+			'reportText' => $reportText,
+			'totalIncident' => $totalIncidents,
+			'timCount' => 1,
+			'kpList' => [['kp' => 'SERPO', 'count' => $totalIncidents]],
+		];
+
 		session_start();
 		if (
 			isset($_SESSION['role']) && (
@@ -421,9 +482,8 @@ class Report extends CI_Controller {
 				$_SESSION['role'] == 'Helpdesk'
 			)
 		) {
-			$title['title'] = "Update Tiket Serpo";
 			$this->load->view('navbar', $title);
-			$this->load->view('report_persebaran_tim_serpo_solo');
+			$this->load->view('report_persebaran_tim', $data);
 		} else {
 			header('location: ./DashboardNoc');
 		}
