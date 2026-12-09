@@ -286,13 +286,12 @@ class Report extends CI_Controller {
 				foreach ($teams as $tim => $rows) {
 					$descCount = [];
 					foreach ($rows as $inc) {
-						// Label sudah dipotong 20 karakter saat pembuatan obj
 						$label = $inc->gangguan;
 						$descCount[$label] = ($descCount[$label] ?? 0) + 1;
 					}
-					$reportText .= '- ' . $tim . " : ";
+					$reportText .= '- ' . $tim . " :\n";
 					foreach ($descCount as $label => $n) {
-						$reportText .= $n . ' tiket ' . $label . "\n";
+						$reportText .= "	" . $n . ' tiket ' . $label . "\n";
 					}
 				}
 				$reportText .= "\n";
