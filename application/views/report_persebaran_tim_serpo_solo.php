@@ -37,9 +37,9 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 • Total insiden : 0
 • Insiden selesai : 0
 • Insiden antri : 0
-• Deskripsi kendala tiket aging : (kosongkan)
-• Material icon terpakai : (kosongkan)
-• Catatan : (kosongkan)</textarea>
+• Deskripsi kendala tiket aging : 
+• Material icon terpakai : 
+• Catatan : </textarea>
                         </div>
                     </div>
                 </div>
@@ -70,9 +70,9 @@ ${teamData.tim || '-'}
 • Total insiden : ${teamData.total || 0}
 • Insiden selesai : ${teamData.closed || 0}
 • Insiden antri : ${teamData.open || 0}
-• Deskripsi kendala tiket aging : (kosongkan)
-• Material icon terpakai : (kosongkan)
-• Catatan : (kosongkan)`;
+• Deskripsi kendala tiket aging : 
+• Material icon terpakai : 
+• Catatan : `;
                         $('#reportSerpoText').val(text);
                     }
                 }
